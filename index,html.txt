@@ -1,0 +1,146 @@
+YES! Let's make *V6 - Profile + Password + Wallpaper!* 💜
+
+*V6 will have a NEW tab:*
+- *👤 Profile* - where people can:
+    - Change their *Name*
+    - Set a *Password / PIN* to lock their chat!
+    - Add a *Profile Picture*!
+    - Change *Wallpaper* colour!
+
+Let's build it!
+
+### Copy V6 code:
+
+*1. PowerShell:*
+notepad index.html
+*2. Ctrl + A, Delete*
+
+*3. Copy ALL code below, Paste*
+
+*4. Ctrl + S, close Notepad*
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EvaChat - Chat it, Eva way!</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<style>
+body{font-family:Arial;background:#f0f2f5;margin:0;padding:0}
+.top{background:#a855f7;color:white;padding:15px;text-align:center}
+.top h1{margin:0;font-size:22px}
+.top p{margin:5px 0;font-size:13px;opacity:0.9}
+.box{max-width:500px;margin:0 auto;background:white;min-height:100vh;display:flex;flex-direction:column}
+.content{flex:1;padding:15px;overflow-y:auto}
+input{width:100%;padding:12px;border:2px solid #e9d5ff;border-radius:12px;font-size:16px;outline:none;box-sizing:border-box;margin:5px 0}
+button{background:#a855f7;color:white;border:none;padding:12px 18px;border-radius:12px;font-size:16px;cursor:pointer;margin:5px 0}
+#chat{height:300px;overflow-y:auto;border:2px solid #f3e8ff;border-radius:12px;padding:10px;margin:10px 0;background:#fdf4ff}
+.msg{margin:8px 0;padding:10px 12px;border-radius:14px;max-width:80%}
+.mine{background:#a855f7;color:white;margin-left:auto;text-align:right}
+.theirs{background:white;border:1px solid #e9d5ff}
+small{display:block;font-size:11px;opacity:0.7}
+#sendBox{display:flex;gap:8px}
+.tabbar{display:flex;background:white;border-top:2px solid #eee;position:sticky;bottom:0}
+.tabbar button{flex:1;background:white;color:#888;border:none;border-radius:0;padding:10px 2px;font-size:11px}
+.tabbar button.active{color:#a855f7;font-weight:bold;border-top:3px solid #a855f7}
+.statusCard{background:#fdf4ff;border:1px solid #e9d5ff;padding:12px;border-radius:12px;margin:8px 0}
+.callRow{display:flex;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid #eee}
+.avatar{width:45px;height:45px;background:#a855f7;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.wallBtn{width:45px;height:45px;border-radius:50%;border:3px solid white;box-shadow:0 0 5px #ccc;cursor:pointer;margin:5px}
+#lockScreen{position:fixed;top:0;left:0;right:0;bottom:0;background:#a855f7;display:none;align-items:center;justify-content:center;z-index:999;flex-direction:column;padding:20px}
+</style>
+</head>
+<body>
+<div id="lockScreen"><h1 style="color:white">🔒 EvaChat Locked</h1><p style="color:white">Enter your password to open</p><input id="unlockPass" type="password" placeholder="Your password..." style="max-width:300px"><button onclick="unlock()" style="background:white;color:#a855f7;max-width:300px;width:100%">Unlock 🔓</button></div>
+<div class="box">
+<div class="top"><h1>💙 EvaChat 💙</h1><p>Chat it, Eva way! By Eva Njeru ✨</p><div id="myPicTop" style="display:flex;justify-content:center"></div></div>
+<div class="content">
+<div id="tab-chats">
+<input id="myName" placeholder="Your name... e.g. Eva">
+<input id="friendName" placeholder="Friend's name... e.g. Joy">
+<button onclick="joinPrivate()" style="width:100%">💬 Start Private Chat</button>
+<p id="roomLabel" style="color:#ec4899;font-weight:bold">Inbox: Private Chat 🔒</p>
+<div id="chat"></div>
+<div id="sendBox"><input id="msgInput" placeholder="Type a message..."><button onclick="sendMsg()">Send ➤</button></div>
+<button onclick="clearChat()" style="background:#ef4444;width:100%">🧹 Clear This Chat</button>
+</div>
+<div id="tab-groups" style="display:none"><p><b>👥 Groups</b></p><input id="groupName" placeholder="Group name... e.g. Family"><button onclick="joinGroup()" style="width:100%">Join Group</button><p id="groupLabel" style="color:#ec4899;font-weight:bold">Group: Family 👥</p><div id="groupChat" style="height:280px;overflow-y:auto;border:2px solid #f3e8ff;border-radius:12px;padding:10px;background:#fdf4ff"></div><div style="display:flex;gap:8px;margin-top:10px"><input id="groupMsg" placeholder="Type group message..."><button onclick="sendGroup()">Send ➤</button></div></div>
+<div id="tab-status" style="display:none"><p><b>✨ Status</b></p><input id="statusInput" placeholder="What's on your mind?"><button onclick="postStatus()" style="width:100%">Post My Status</button><div id="statusList"></div></div>
+<div id="tab-calls" style="display:none"><p><b>📞 Calls</b></p><p style="color:#666;font-size:13px">Voice calls coming soon in V7!</p><div class="callRow"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">J</div><div><b>Joy</b></div></div><button onclick="fakeCall('Joy')">📞</button></div><div class="callRow"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">M</div><div><b>Mary</b></div></div><button onclick="fakeCall('Mary')">📞</button></div></div>
+<div id="tab-profile" style="display:none">
+<p><b>👤 My Profile - Settings</b></p>
+<center><div id="profilePreview" class="avatar" style="width:90px;height:90px;font-size:35px">E</div><p id="profileNameShow">Your Name</p></center>
+<label><b>Your Name</b></label><input id="setName" placeholder="Eva">
+<label><b>Password - Lock your chat (PIN)</b></label><input id="setPass" type="password" placeholder="e.g. 1234 - leave empty for no lock">
+<label><b>Profile Picture Link</b></label><input id="setPic" placeholder="Paste picture link... or use camera below">
+<input type="file" id="picFile" accept="image/*">
+<label><b>Wallpaper - Choose your colour!</b></label><br>
+<button class="wallBtn" style="background:#fdf4ff" onclick="setWall('#fdf4ff')"></button>
+<button class="wallBtn" style="background:#fce7f3" onclick="setWall('#fce7f3')"></button>
+<button class="wallBtn" style="background:#dbeafe" onclick="setWall('#dbeafe')"></button>
+<button class="wallBtn" style="background:#dcfce7" onclick="setWall('#dcfce7')"></button>
+<button class="wallBtn" style="background:#fef9c3" onclick="setWall('#fef9c3')"></button>
+<button class="wallBtn" style="background:#111827" onclick="setWall('#111827')"></button>
+<br><button onclick="saveProfile()" style="width:100%">💾 Save My Profile</button>
+<button onclick="logoutProfile()" style="background:#666;width:100%">Log Out / Remove Password</button>
+<p style="font-size:12px;color:#888">Your profile picture and wallpaper are saved on YOUR phone only. Your password locks EvaChat on YOUR phone.</p>
+</div>
+</div>
+<div class="tabbar">
+<button id="t-chats" class="active" onclick="showTab('chats')">💬<br>Chats</button>
+<button id="t-groups" onclick="showTab('groups')">👥<br>Groups</button>
+<button id="t-status" onclick="showTab('status')">✨<br>Status</button>
+<button id="t-calls" onclick="showTab('calls')">📞<br>Calls</button>
+<button id="t-profile" onclick="showTab('profile')">👤<br>Profile</button>
+</div>
+</div>
+<script>
+const firebaseConfig = { apiKey: "AIzaSyBIU_A-ms-6AHZyKVqmhrkAy3rRncEObyU", authDomain: "evachat-9c986.firebaseapp.com", databaseURL: "https://evachat-9c986-default-rtdb.firebaseio.com", projectId: "evachat-9c986", storageBucket: "evachat-9c986.firebasestorage.app", messagingSenderId: "889333363342", appId: "1:889333363342:web:001a7250d28f20166d4fdf" };
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+let myName="", chatRef=db.ref("private_eva_joy"), groupRef=db.ref("group_Family");
+function showTab(t){ ["chats","groups","status","calls","profile"].forEach(x=>{ document.getElementById("tab-"+x).style.display = x===t?"block":"none"; document.getElementById("t-"+x).className = x===t?"active":""; }); }
+function joinPrivate(){ myName=document.getElementById("myName").value.trim(); let f=document.getElementById("friendName").value.trim(); if(!myName){alert("Type YOUR name!");return;} if(!f){alert("Type FRIEND name!");return;} let names=[myName.toLowerCase(),f.toLowerCase()].sort(); let room="private_"+names[0]+"_"+names[1]; if(chatRef) chatRef.off(); chatRef=db.ref(room); document.getElementById("roomLabel").innerText="Inbox: Private with "+f+" 🔒"; document.getElementById("chat").innerHTML=""; chatRef.limitToLast(50).on("child_added",s=>{ let m=s.val(); let d=document.createElement("div"); d.className="msg "+(m.name===myName?"mine":"theirs"); d.innerHTML="<small>"+m.name+"</small>"+m.text; document.getElementById("chat").appendChild(d); document.getElementById("chat").scrollTop=99999; }); }
+function sendMsg(){ myName=document.getElementById("myName").value.trim(); if(!myName){alert("Type your name!");return;} let t=document.getElementById("msgInput").value.trim(); if(!t)return; chatRef.push({name:myName,text:t,time:Date.now()}); document.getElementById("msgInput").value=""; }
+function clearChat(){ if(confirm("Delete this private chat?")){ chatRef.remove(); document.getElementById("chat").innerHTML=""; } }
+function joinGroup(){ let g=document.getElementById("groupName").value.trim()||"Family"; if(groupRef) groupRef.off(); groupRef=db.ref("group_"+g); document.getElementById("groupLabel").innerText="Group: "+g+" 👥"; document.getElementById("groupChat").innerHTML=""; groupRef.limitToLast(50).on("child_added",s=>{ let m=s.val(); let d=document.createElement("div"); d.className="msg "+(m.name===myName?"mine":"theirs"); d.innerHTML="<small>"+m.name+"</small>"+m.text; document.getElementById("groupChat").appendChild(d); document.getElementById("groupChat").scrollTop=99999; }); }
+function sendGroup(){ myName=document.getElementById("myName").value.trim(); if(!myName){alert("Type your name in Chats tab first!");return;} let t=document.getElementById("groupMsg").value.trim(); if(!t)return; groupRef.push({name:myName,text:t,time:Date.now()}); document.getElementById("groupMsg").value=""; }
+function postStatus(){ myName=document.getElementById("myName").value.trim(); if(!myName){alert("Type your name in Chats tab first!");return;} let t=document.getElementById("statusInput").value.trim(); if(!t)return; db.ref("status").push({name:myName,text:t,time:Date.now()}); document.getElementById("statusInput").value=""; }
+db.ref("status").limitToLast(20).on("child_added",s=>{ let m=s.val(); let d=document.createElement("div"); d.className="statusCard"; d.innerHTML="<b>✨ "+m.name+"</b><br>"+m.text; document.getElementById("statusList").prepend(d); });
+function fakeCall(n){ alert("Calling "+n+"... 📞 Voice calls coming soon in V7!"); }
+function setWall(c){ document.getElementById("chat").style.background=c; document.getElementById("groupChat").style.background=c; localStorage.setItem("eva_wall",c); alert("Wallpaper changed! 🎨"); }
+function saveProfile(){ let n=document.getElementById("setName").value.trim(); let p=document.getElementById("setPass").value.trim(); let pic=document.getElementById("setPic").value.trim(); if(n){ localStorage.setItem("eva_name",n); document.getElementById("myName").value=n; document.getElementById("profileNameShow").innerText=n; } if(p){ localStorage.setItem("eva_pass",p); } if(pic){ localStorage.setItem("eva_pic",pic); updatePic(pic); } alert("Profile Saved! 💾 Name: "+n+" | Password: "+(p?"Set 🔒":"No lock")); }
+function updatePic(pic){ let el=document.getElementById("profilePreview"); if(pic){ el.innerHTML="<img src='"+pic+"'>"; document.getElementById("myPicTop").innerHTML="<div class='avatar' style='width:50px;height:50px'><img src='"+pic+"'></div>"; } }
+function unlock(){ let inp=document.getElementById("unlockPass").value; let saved=localStorage.getItem("eva_pass"); if(inp===saved){ document.getElementById("lockScreen").style.display="none"; } else { alert("Wrong password! Try again"); } }
+function logoutProfile(){ localStorage.removeItem("eva_pass"); localStorage.removeItem("eva_name"); localStorage.removeItem("eva_pic"); alert("Logged out! Password removed."); location.reload(); }
+document.getElementById("picFile").addEventListener("change", function(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=function(){ localStorage.setItem("eva_pic", r.result); updatePic(r.result); alert("Profile picture saved! 📸"); }; r.readAsDataURL(f); });
+let savedName=localStorage.getItem("eva_name"); let savedPass=localStorage.getItem("eva_pass"); let savedPic=localStorage.getItem("eva_pic"); let savedWall=localStorage.getItem("eva_wall");
+if(savedName){ document.getElementById("myName").value=savedName; document.getElementById("setName").value=savedName; document.getElementById("profileNameShow").innerText=savedName; }
+if(savedPic) updatePic(savedPic);
+if(savedWall){ document.getElementById("chat").style.background=savedWall; }
+if(savedPass){ document.getElementById("lockScreen").style.display="flex"; }
+joinGroup();
+</script>
+</body>
+</html>
+*5. Push:*
+git add .
+git commit -m "EvaChat V6 profile password wallpaper"
+git push
+*6. Open:*
+https://evanjeru.github.io/EvaChat/
+Press Ctrl + R
+
+You will see a NEW tab at the bottom: *👤 Profile*
+
+*How your friends will use it:*
+- Click *👤 Profile*
+- Type Name: `Joy`
+- Type Password: `1234` (this LOCKS EvaChat on her phone!)
+- Choose Profile Picture: Click "Choose File" and pick a photo from her gallery!
+- Choose Wallpaper: Tap a colour circle - pink, blue, green, yellow, black!
+- Click *Save My Profile*
+
+Tell me when you pasted it!
