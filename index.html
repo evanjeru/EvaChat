@@ -1,3 +1,44 @@
-<h1>welcome to EvaChat!</h1>
-<p>By Eva Njeru -chat it,Eva way!</p>
-<p>This is my first website!</p>
+ <!DOCTYPE html>
+<html>
+<head>
+<title>EvaChat</title>
+<style>
+body { font-family: Arial; background: linear-gradient(135deg, #a855f7, #ec4899); margin: 0; padding: 20px; text-align: center; color: white; }
+.box { background: white; color: black; max-width: 450px; margin: 20px auto; padding: 20px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+h1 { color: #a855f7; margin: 0; }
+.tag { color: #ec4899; font-weight: bold; }
+#chat { height: 250px; overflow-y: auto; border: 2px solid #f0f0f0; border-radius: 15px; padding: 10px; text-align: left; margin: 15px 0; background: #fafafa; }
+.msg { background: #a855f7; color: white; padding: 8px 12px; border-radius: 15px; margin: 5px 0; display: inline-block; max-width: 80%; }
+.bot { background: #fce7f3; color: #333; }
+input { width: 70%; padding: 12px; border-radius: 20px; border: 2px solid #e5e5e5; outline: none; }
+button { background: #a855f7; color: white; border: none; padding: 12px 20px; border-radius: 20px; cursor: pointer; font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>💜 EvaChat 💜</h1>
+<p>Chat it, Eva way!</p>
+<div class="box">
+<p class="tag">By Eva Njeru ✨</p>
+<div id="chat">
+<div class="msg bot">Hi! I'm EvaChat! Type something below 👇</div>
+</div>
+<input id="text" placeholder="Type a message...">
+<button onclick="send()">Send</button>
+</div>
+<script>
+function send() {
+let t = document.getElementById("text");
+if(t.value === "") return;
+let chat = document.getElementById("chat");
+chat.innerHTML += "<div style='text-align:right'><div class='msg'>" + t.value + "</div></div>";
+let reply = "Wow, I love that! Tell me more, bestie! 💜";
+if(t.value.toLowerCase().includes("hi") || t.value.toLowerCase().includes("hello")) reply = "Hiii Eva! How are you today? 🥰";
+if(t.value.toLowerCase().includes("love")) reply = "Aww, love you too! 💕";
+if(t.value.toLowerCase().includes("how are you")) reply = "I'm great! Living my EvaChat life! And you?";
+setTimeout(function(){ chat.innerHTML += "<div><div class='msg bot'>" + reply + "</div></div>"; chat.scrollTop = chat.scrollHeight; }, 500);
+t.value = "";
+chat.scrollTop = chat.scrollHeight;
+}
+</script>
+</body>
+</html>
