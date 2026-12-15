@@ -7,112 +7,87 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <style>
-body{font-family:Arial;background:linear-gradient(135deg,#a855f7,#ec4899);margin:0;padding:15px;min-height:100vh}
-.box{max-width:500px;margin:0 auto;background:white;border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,0.3)}
-h1{text-align:center;color:#a855f7;margin:5px 0}
-p{text-align:center;color:#666;margin:5px 0}
-input{flex:1;padding:12px;border:2px solid #e9d5ff;border-radius:12px;font-size:16px;outline:none;width:100%;box-sizing:border-box;margin:5px 0}
+body{font-family:Arial;background:#f0f2f5;margin:0;padding:0}
+.top{background:#a855f7;color:white;padding:15px 15px 5px;text-align:center}
+.top h1{margin:0;font-size:22px}
+.top p{margin:5px 0;font-size:13px;opacity:0.9}
+.box{max-width:500px;margin:0 auto;background:white;min-height:100vh;display:flex;flex-direction:column}
+.content{flex:1;padding:15px;overflow-y:auto}
+input{width:100%;padding:12px;border:2px solid #e9d5ff;border-radius:12px;font-size:16px;outline:none;box-sizing:border-box;margin:5px 0}
 button{background:#a855f7;color:white;border:none;padding:12px 18px;border-radius:12px;font-size:16px;cursor:pointer;margin:5px 0}
-.row{display:flex;gap:8px}
-.row button{flex:1}
-.row button.active{background:#ec4899}
-#clearBtn{background:#ef4444;width:100%}
-#chat{height:280px;overflow-y:auto;border:2px solid #f3e8ff;border-radius:12px;padding:10px;margin:10px 0;background:#fdf4ff}
+#chat{height:300px;overflow-y:auto;border:2px solid #f3e8ff;border-radius:12px;padding:10px;margin:10px 0;background:#fdf4ff}
 .msg{margin:8px 0;padding:10px 12px;border-radius:14px;max-width:80%}
 .mine{background:#a855f7;color:white;margin-left:auto;text-align:right}
 .theirs{background:white;border:1px solid #e9d5ff}
 small{display:block;font-size:11px;opacity:0.7}
 #sendBox{display:flex;gap:8px}
 #sendBox input{margin:0}
+.tabbar{display:flex;background:white;border-top:2px solid #eee;position:sticky;bottom:0}
+.tabbar button{flex:1;background:white;color:#888;border:none;border-radius:0;padding:12px 5px;font-size:13px}
+.tabbar button.active{color:#a855f7;font-weight:bold;border-top:3px solid #a855f7}
+.statusCard{background:#fdf4ff;border:1px solid #e9d5ff;padding:12px;border-radius:12px;margin:8px 0}
+.callRow{display:flex;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid #eee}
+.avatar{width:45px;height:45px;background:#a855f7;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold}
 </style>
 </head>
 <body>
 <div class="box">
-<h1>💙 EvaChat 💙</h1>
-<p>Chat it, Eva way! By Eva Njeru ✨</p>
-<p><b>Private 1-to-1 Chat + Group Chat!</b></p>
+<div class="top"><h1>💙 EvaChat 💙</h1><p>Chat it, Eva way! By Eva Njeru ✨</p></div>
+<div class="content">
+<div id="tab-chats">
 <input id="myName" placeholder="Your name... e.g. Eva">
-<div class="row">
-<button id="btnGroup" class="active" onclick="setMode('group')">👥 Group Chat</button>
-<button id="btnPrivate" onclick="setMode('private')">🔒 Private Chat</button>
-</div>
-<div id="privateBox" style="display:none">
 <input id="friendName" placeholder="Friend's name... e.g. Joy">
-<button onclick="joinPrivate()" style="width:100%">Start Private Chat with Friend</button>
-</div>
-<p id="welcome" style="color:#a855f7;font-weight:bold"></p>
-<p id="roomLabel" style="color:#ec4899;font-weight:bold">Room: Group Chat 👥</p>
+<button onclick="joinPrivate()" style="width:100%">💬 Start Private Chat</button>
+<p id="roomLabel" style="color:#ec4899;font-weight:bold">Inbox: Private Chat 🔒</p>
 <div id="chat"></div>
-<div id="sendBox">
-<input id="msgInput" placeholder="Type a message...">
-<button onclick="sendMsg()">Send ➤</button>
+<div id="sendBox"><input id="msgInput" placeholder="Type a message..."><button onclick="sendMsg()">Send ➤</button></div>
+<button onclick="clearChat()" style="background:#ef4444;width:100%">🧹 Clear This Chat</button>
 </div>
-<button id="clearBtn" onclick="clearChat()">🧹 Clear This Chat</button>
+<div id="tab-groups" style="display:none">
+<p><b>👥 Groups</b></p>
+<input id="groupName" placeholder="Group name... e.g. Family">
+<button onclick="joinGroup()" style="width:100%">Join Group</button>
+<p id="groupLabel" style="color:#ec4899;font-weight:bold">Group: Family 👥</p>
+<div id="groupChat" style="height:280px;overflow-y:auto;border:2px solid #f3e8ff;border-radius:12px;padding:10px;background:#fdf4ff"></div>
+<div id="sendBox2" style="display:flex;gap:8px;margin-top:10px"><input id="groupMsg" placeholder="Type group message..."><button onclick="sendGroup()">Send ➤</button></div>
+</div>
+<div id="tab-status" style="display:none">
+<p><b>✨ Status</b></p>
+<input id="statusInput" placeholder="What's on your mind? e.g. Feeling happy!">
+<button onclick="postStatus()" style="width:100%">Post My Status</button>
+<div id="statusList"></div>
+</div>
+<div id="tab-calls" style="display:none">
+<p><b>📞 Calls</b></p>
+<p style="color:#666;font-size:13px">Tap to start a voice call - coming soon! For now you can chat first.</p>
+<div class="callRow"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">J</div><div><b>Joy</b><br><small>Tap to call</small></div></div><button onclick="fakeCall('Joy')">📞</button></div>
+<div class="callRow"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">M</div><div><b>Mary</b><br><small>Tap to call</small></div></div><button onclick="fakeCall('Mary')">📞</button></div>
+<div class="callRow"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">E</div><div><b>Esther</b><br><small>Tap to call</small></div></div><button onclick="fakeCall('Esther')">📞</button></div>
+</div>
+</div>
+<div class="tabbar">
+<button id="t-chats" class="active" onclick="showTab('chats')">💬<br>Chats</button>
+<button id="t-groups" onclick="showTab('groups')">👥<br>Groups</button>
+<button id="t-status" onclick="showTab('status')">✨<br>Status</button>
+<button id="t-calls" onclick="showTab('calls')">📞<br>Calls</button>
+</div>
 </div>
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyBIU_A-ms-6AHZyKVqmhrkAy3rRncEObyU",
-  authDomain: "evachat-9c986.firebaseapp.com",
-  databaseURL: "https://evachat-9c986-default-rtdb.firebaseio.com",
-  projectId: "evachat-9c986",
-  storageBucket: "evachat-9c986.firebasestorage.app",
-  messagingSenderId: "889333363342",
-  appId: "1:889333363342:web:001a7250d28f20166d4fdf"
-};
+const firebaseConfig = { apiKey: "AIzaSyBIU_A-ms-6AHZyKVqmhrkAy3rRncEObyU", authDomain: "evachat-9c986.firebaseapp.com", databaseURL: "https://evachat-9c986-default-rtdb.firebaseio.com", projectId: "evachat-9c986", storageBucket: "evachat-9c986.firebasestorage.app", messagingSenderId: "889333363342", appId: "1:889333363342:web:001a7250d28f20166d4fdf" };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
-let myName = "";
-let mode = "group";
-let chatRef = db.ref("messages");
-function setMode(m){
-  mode = m;
-  document.getElementById("btnGroup").className = m==="group" ? "active" : "";
-  document.getElementById("btnPrivate").className = m==="private" ? "active" : "";
-  document.getElementById("privateBox").style.display = m==="private" ? "block" : "none";
-  if(m==="group"){ listenTo("messages", "Group Chat 👥"); }
-}
-function joinPrivate(){
-  myName = document.getElementById("myName").value.trim();
-  let friend = document.getElementById("friendName").value.trim();
-  if(!myName){ alert("Type YOUR name first!"); return; }
-  if(!friend){ alert("Type your FRIEND's name!"); return; }
-  let names = [myName.toLowerCase(), friend.toLowerCase()].sort();
-  let roomId = "private_" + names[0] + "_" + names[1];
-  document.getElementById("welcome").innerText = "Hi " + myName + "! Private chat with " + friend + " 🔒";
-  listenTo(roomId, "Private with " + friend + " 🔒");
-}
-function listenTo(path, label){
-  if(chatRef) chatRef.off();
-  chatRef = db.ref(path);
-  document.getElementById("roomLabel").innerText = "Room: " + label;
-  document.getElementById("chat").innerHTML = "";
-  chatRef.limitToLast(50).on("child_added", function(snap){
-    let m = snap.val();
-    let div = document.createElement("div");
-    div.className = "msg " + (m.name===myName ? "mine" : "theirs");
-    div.innerHTML = "<small>" + m.name + "</small>" + m.text;
-    document.getElementById("chat").appendChild(div);
-    document.getElementById("chat").scrollTop = document.getElementById("chat").scrollHeight;
-  });
-  chatRef.on("child_removed", function(){ document.getElementById("chat").innerHTML = ""; });
-}
-function sendMsg(){
-  myName = document.getElementById("myName").value.trim();
-  if(!myName){ alert("Type your name first!"); return; }
-  if(mode==="private" && !document.getElementById("friendName").value.trim()){ alert("Click Start Private Chat first!"); return; }
-  let text = document.getElementById("msgInput").value.trim();
-  if(!text) return;
-  chatRef.push({ name: myName, text: text, time: Date.now() });
-  document.getElementById("msgInput").value = "";
-}
-function clearChat(){
-  if(confirm("Delete ALL messages in THIS chat only?")){
-    chatRef.remove();
-    document.getElementById("chat").innerHTML = "";
-  }
-}
-document.getElementById("msgInput").addEventListener("keypress", function(e){ if(e.key==="Enter") sendMsg(); });
-listenTo("messages", "Group Chat 👥");
+let myName="", chatRef=db.ref("private_eva_joy"), groupRef=db.ref("group_Family");
+function showTab(t){ ["chats","groups","status","calls"].forEach(x=>{ document.getElementById("tab-"+x).style.display = x===t?"block":"none"; document.getElementById("t-"+x).className = x===t?"active":""; }); }
+function joinPrivate(){ myName=document.getElementById("myName").value.trim(); let f=document.getElementById("friendName").value.trim(); if(!myName){alert("Type YOUR name!");return;} if(!f){alert("Type FRIEND name!");return;} let names=[myName.toLowerCase(),f.toLowerCase()].sort(); let room="private_"+names[0]+"_"+names[1]; if(chatRef) chatRef.off(); chatRef=db.ref(room); document.getElementById("roomLabel").innerText="Inbox: Private with "+f+" 🔒"; document.getElementById("chat").innerHTML=""; chatRef.limitToLast(50).on("child_added",s=>{ let m=s.val(); let d=document.createElement("div"); d.className="msg "+(m.name===myName?"mine":"theirs"); d.innerHTML="<small>"+m.name+"</small>"+m.text; document.getElementById("chat").appendChild(d); document.getElementById("chat").scrollTop=99999; }); }
+function sendMsg(){ myName=document.getElementById("myName").value.trim(); if(!myName){alert("Type your name!");return;} let t=document.getElementById("msgInput").value.trim(); if(!t)return; chatRef.push({name:myName,text:t,time:Date.now()}); document.getElementById("msgInput").value=""; }
+function clearChat(){ if(confirm("Delete this private chat?")){ chatRef.remove(); document.getElementById("chat").innerHTML=""; } }
+function joinGroup(){ let g=document.getElementById("groupName").value.trim()||"Family"; if(groupRef) groupRef.off(); groupRef=db.ref("group_"+g); document.getElementById("groupLabel").innerText="Group: "+g+" 👥"; document.getElementById("groupChat").innerHTML=""; groupRef.limitToLast(50).on("child_added",s=>{ let m=s.val(); let d=document.createElement("div"); d.className="msg "+(m.name===myName?"mine":"theirs"); d.innerHTML="<small>"+m.name+"</small>"+m.text; document.getElementById("groupChat").appendChild(d); document.getElementById("groupChat").scrollTop=99999; }); }
+function sendGroup(){ myName=document.getElementById("myName").value.trim(); if(!myName){alert("Type your name in Chats tab first!");return;} let t=document.getElementById("groupMsg").value.trim(); if(!t)return; groupRef.push({name:myName,text:t,time:Date.now()}); document.getElementById("groupMsg").value=""; }
+function postStatus(){ myName=document.getElementById("myName").value.trim(); if(!myName){alert("Type your name in Chats tab first!");return;} let t=document.getElementById("statusInput").value.trim(); if(!t)return; db.ref("status").push({name:myName,text:t,time:Date.now()}); document.getElementById("statusInput").value=""; }
+db.ref("status").limitToLast(20).on("child_added",s=>{ let m=s.val(); let d=document.createElement("div"); d.className="statusCard"; d.innerHTML="<b>✨ "+m.name+"</b><br>"+m.text; document.getElementById("statusList").prepend(d); });
+function fakeCall(n){ alert("Calling "+n+"... 📞\nVoice calls coming soon in V6! For now send a chat message!"); }
+document.getElementById("msgInput").addEventListener("keypress",e=>{if(e.key==="Enter")sendMsg();});
+joinGroup();
 </script>
 </body>
 </html>
