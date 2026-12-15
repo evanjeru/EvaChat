@@ -1,16 +1,3 @@
-YES! Let's build V3 - with CLEAR CHAT button! 🧹💜
-
-### Copy this NEW code - it's V2 + Clear button!
-
-*1. In PowerShell, type:*
-notepad index.html
-Press Enter
-
-*2. Press Ctrl + A, then Delete* - clears old code
-
-*3. Copy ALL the code below and Paste it*
-
-*4. Press Ctrl + S to Save, close Notepad*
 <!DOCTYPE html>
 <html>
 <head>
@@ -24,34 +11,43 @@ body{font-family:Arial;background:linear-gradient(135deg,#a855f7,#ec4899);margin
 .box{max-width:500px;margin:0 auto;background:white;border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,0.3)}
 h1{text-align:center;color:#a855f7;margin:5px 0}
 p{text-align:center;color:#666;margin:5px 0}
-#nameBox{display:flex;gap:8px;margin:10px 0}
-input{flex:1;padding:12px;border:2px solid #e9d5ff;border-radius:12px;font-size:16px;outline:none}
-button{background:#a855f7;color:white;border:none;padding:12px 18px;border-radius:12px;font-size:16px;cursor:pointer}
-#clearBtn{background:#ef4444;margin:10px 0;width:100%}
-#chat{height:300px;overflow-y:auto;border:2px solid #f3e8ff;border-radius:12px;padding:10px;margin:10px 0;background:#fdf4ff}
+input{flex:1;padding:12px;border:2px solid #e9d5ff;border-radius:12px;font-size:16px;outline:none;width:100%;box-sizing:border-box;margin:5px 0}
+button{background:#a855f7;color:white;border:none;padding:12px 18px;border-radius:12px;font-size:16px;cursor:pointer;margin:5px 0}
+.row{display:flex;gap:8px}
+.row button{flex:1}
+.row button.active{background:#ec4899}
+#clearBtn{background:#ef4444;width:100%}
+#chat{height:280px;overflow-y:auto;border:2px solid #f3e8ff;border-radius:12px;padding:10px;margin:10px 0;background:#fdf4ff}
 .msg{margin:8px 0;padding:10px 12px;border-radius:14px;max-width:80%}
 .mine{background:#a855f7;color:white;margin-left:auto;text-align:right}
 .theirs{background:white;border:1px solid #e9d5ff}
 small{display:block;font-size:11px;opacity:0.7}
 #sendBox{display:flex;gap:8px}
+#sendBox input{margin:0}
 </style>
 </head>
 <body>
 <div class="box">
 <h1>💙 EvaChat 💙</h1>
 <p>Chat it, Eva way! By Eva Njeru ✨</p>
-<p><b>REAL CHAT - Talk to your friends!</b></p>
-<div id="nameBox">
+<p><b>Private 1-to-1 Chat + Group Chat!</b></p>
 <input id="myName" placeholder="Your name... e.g. Eva">
-<button onclick="saveName()">Join Chat</button>
+<div class="row">
+<button id="btnGroup" class="active" onclick="setMode('group')">👥 Group Chat</button>
+<button id="btnPrivate" onclick="setMode('private')">🔒 Private Chat</button>
+</div>
+<div id="privateBox" style="display:none">
+<input id="friendName" placeholder="Friend's name... e.g. Joy">
+<button onclick="joinPrivate()" style="width:100%">Start Private Chat with Friend</button>
 </div>
 <p id="welcome" style="color:#a855f7;font-weight:bold"></p>
+<p id="roomLabel" style="color:#ec4899;font-weight:bold">Room: Group Chat 👥</p>
 <div id="chat"></div>
 <div id="sendBox">
 <input id="msgInput" placeholder="Type a message...">
 <button onclick="sendMsg()">Send ➤</button>
 </div>
-<button id="clearBtn" onclick="clearChat()">🧹 Clear Chat - Delete All Messages</button>
+<button id="clearBtn" onclick="clearChat()">🧹 Clear This Chat</button>
 </div>
 <script>
 const firebaseConfig = {
@@ -65,49 +61,58 @@ const firebaseConfig = {
 };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
-const chatRef = db.ref("messages");
 let myName = "";
-function saveName(){
+let mode = "group";
+let chatRef = db.ref("messages");
+function setMode(m){
+  mode = m;
+  document.getElementById("btnGroup").className = m==="group" ? "active" : "";
+  document.getElementById("btnPrivate").className = m==="private" ? "active" : "";
+  document.getElementById("privateBox").style.display = m==="private" ? "block" : "none";
+  if(m==="group"){ listenTo("messages", "Group Chat 👥"); }
+}
+function joinPrivate(){
   myName = document.getElementById("myName").value.trim();
-  if(!myName){ alert("Please type your name!"); return; }
-  document.getElementById("welcome").innerText = "Hi " + myName + "! You are in the chat 💜";
-  document.getElementById("nameBox").style.display = "none";
+  let friend = document.getElementById("friendName").value.trim();
+  if(!myName){ alert("Type YOUR name first!"); return; }
+  if(!friend){ alert("Type your FRIEND's name!"); return; }
+  let names = [myName.toLowerCase(), friend.toLowerCase()].sort();
+  let roomId = "private_" + names[0] + "_" + names[1];
+  document.getElementById("welcome").innerText = "Hi " + myName + "! Private chat with " + friend + " 🔒";
+  listenTo(roomId, "Private with " + friend + " 🔒");
+}
+function listenTo(path, label){
+  if(chatRef) chatRef.off();
+  chatRef = db.ref(path);
+  document.getElementById("roomLabel").innerText = "Room: " + label;
+  document.getElementById("chat").innerHTML = "";
+  chatRef.limitToLast(50).on("child_added", function(snap){
+    let m = snap.val();
+    let div = document.createElement("div");
+    div.className = "msg " + (m.name===myName ? "mine" : "theirs");
+    div.innerHTML = "<small>" + m.name + "</small>" + m.text;
+    document.getElementById("chat").appendChild(div);
+    document.getElementById("chat").scrollTop = document.getElementById("chat").scrollHeight;
+  });
+  chatRef.on("child_removed", function(){ document.getElementById("chat").innerHTML = ""; });
 }
 function sendMsg(){
-  if(!myName){ alert("Type your name and click Join Chat first!"); return; }
+  myName = document.getElementById("myName").value.trim();
+  if(!myName){ alert("Type your name first!"); return; }
+  if(mode==="private" && !document.getElementById("friendName").value.trim()){ alert("Click Start Private Chat first!"); return; }
   let text = document.getElementById("msgInput").value.trim();
   if(!text) return;
   chatRef.push({ name: myName, text: text, time: Date.now() });
   document.getElementById("msgInput").value = "";
 }
 function clearChat(){
-  if(confirm("Are you sure? This will delete ALL messages for everyone!")){
+  if(confirm("Delete ALL messages in THIS chat only?")){
     chatRef.remove();
     document.getElementById("chat").innerHTML = "";
-    alert("Chat cleared! 🧹");
   }
 }
 document.getElementById("msgInput").addEventListener("keypress", function(e){ if(e.key==="Enter") sendMsg(); });
-chatRef.limitToLast(50).on("child_added", function(snap){
-  let m = snap.val();
-  let div = document.createElement("div");
-  div.className = "msg " + (m.name===myName ? "mine" : "theirs");
-  div.innerHTML = "<small>" + m.name + "</small>" + m.text;
-  document.getElementById("chat").appendChild(div);
-  document.getElementById("chat").scrollTop = document.getElementById("chat").scrollHeight;
-});
-chatRef.on("child_removed", function(){ document.getElementById("chat").innerHTML = ""; });
+listenTo("messages", "Group Chat 👥");
 </script>
 </body>
 </html>
-*5. Back in PowerShell, push it:*
-git add .
-git commit -m "EvaChat V3 clear chat button"
-git push
-Press Enter after each line!
-
-*6. Wait 1 minute, open:*
-https://evanjeru.github.io/EvaChat/
-You will see a RED button at the bottom: *🧹 Clear Chat*
-
-Tell me when you pasted it!
