@@ -1,44 +1,79 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html>
 <head>
-<title>EvaChat</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EvaChat - Chat it, Eva way!</title>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <style>
-body { font-family: Arial; background: linear-gradient(135deg, #a855f7, #ec4899); margin: 0; padding: 20px; text-align: center; color: white; }
-.box { background: white; color: black; max-width: 450px; margin: 20px auto; padding: 20px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-h1 { color: #a855f7; margin: 0; }
-.tag { color: #ec4899; font-weight: bold; }
-#chat { height: 250px; overflow-y: auto; border: 2px solid #f0f0f0; border-radius: 15px; padding: 10px; text-align: left; margin: 15px 0; background: #fafafa; }
-.msg { background: #a855f7; color: white; padding: 8px 12px; border-radius: 15px; margin: 5px 0; display: inline-block; max-width: 80%; }
-.bot { background: #fce7f3; color: #333; }
-input { width: 70%; padding: 12px; border-radius: 20px; border: 2px solid #e5e5e5; outline: none; }
-button { background: #a855f7; color: white; border: none; padding: 12px 20px; border-radius: 20px; cursor: pointer; font-weight: bold; }
+body{font-family:Arial;background:linear-gradient(135deg,#a855f7,#ec4899);margin:0;padding:15px;min-height:100vh}
+.box{max-width:500px;margin:0 auto;background:white;border-radius:20px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,0.3)}
+h1{text-align:center;color:#a855f7;margin:5px 0}
+p{text-align:center;color:#666;margin:5px 0}
+#nameBox{display:flex;gap:8px;margin:10px 0}
+input{flex:1;padding:12px;border:2px solid #e9d5ff;border-radius:12px;font-size:16px;outline:none}
+button{background:#a855f7;color:white;border:none;padding:12px 18px;border-radius:12px;font-size:16px;cursor:pointer}
+#chat{height:300px;overflow-y:auto;border:2px solid #f3e8ff;border-radius:12px;padding:10px;margin:10px 0;background:#fdf4ff}
+.msg{margin:8px 0;padding:10px 12px;border-radius:14px;max-width:80%}
+.mine{background:#a855f7;color:white;margin-left:auto;text-align:right}
+.theirs{background:white;border:1px solid #e9d5ff}
+small{display:block;font-size:11px;opacity:0.7}
+#sendBox{display:flex;gap:8px}
 </style>
 </head>
 <body>
-<h1>💜 EvaChat 💜</h1>
-<p>Chat it, Eva way!</p>
 <div class="box">
-<p class="tag">By Eva Njeru ✨</p>
-<div id="chat">
-<div class="msg bot">Hi! I'm EvaChat! Type something below 👇</div>
+<h1>💙 EvaChat 💙</h1>
+<p>Chat it, Eva way! By Eva Njeru ✨</p>
+<p><b>REAL CHAT - Talk to your friends!</b></p>
+<div id="nameBox">
+<input id="myName" placeholder="Your name... e.g. Eva">
+<button onclick="saveName()">Join Chat</button>
 </div>
-<input id="text" placeholder="Type a message...">
-<button onclick="send()">Send</button>
+<p id="welcome" style="color:#a855f7;font-weight:bold"></p>
+<div id="chat"></div>
+<div id="sendBox">
+<input id="msgInput" placeholder="Type a message...">
+<button onclick="sendMsg()">Send ➤</button>
+</div>
 </div>
 <script>
-function send() {
-let t = document.getElementById("text");
-if(t.value === "") return;
-let chat = document.getElementById("chat");
-chat.innerHTML += "<div style='text-align:right'><div class='msg'>" + t.value + "</div></div>";
-let reply = "Wow, I love that! Tell me more, bestie! 💜";
-if(t.value.toLowerCase().includes("hi") || t.value.toLowerCase().includes("hello")) reply = "Hiii Eva! How are you today? 🥰";
-if(t.value.toLowerCase().includes("love")) reply = "Aww, love you too! 💕";
-if(t.value.toLowerCase().includes("how are you")) reply = "I'm great! Living my EvaChat life! And you?";
-setTimeout(function(){ chat.innerHTML += "<div><div class='msg bot'>" + reply + "</div></div>"; chat.scrollTop = chat.scrollHeight; }, 500);
-t.value = "";
-chat.scrollTop = chat.scrollHeight;
+const firebaseConfig = {
+  apiKey: "AIzaSyBIU_A-ms-6AHZyKVqmhrkAy3rRncEObyU",
+  authDomain: "evachat-9c986.firebaseapp.com",
+  databaseURL: "https://evachat-9c986-default-rtdb.firebaseio.com",
+  projectId: "evachat-9c986",
+  storageBucket: "evachat-9c986.firebasestorage.app",
+  messagingSenderId: "889333363342",
+  appId: "1:889333363342:web:001a7250d28f20166d4fdf"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const chatRef = db.ref("messages");
+let myName = "";
+function saveName(){
+  myName = document.getElementById("myName").value.trim();
+  if(!myName){ alert("Please type your name!"); return; }
+  document.getElementById("welcome").innerText = "Hi " + myName + "! You are in the chat 💜";
+  document.getElementById("nameBox").style.display = "none";
 }
+function sendMsg(){
+  if(!myName){ alert("Type your name and click Join Chat first!"); return; }
+  let text = document.getElementById("msgInput").value.trim();
+  if(!text) return;
+  chatRef.push({ name: myName, text: text, time: Date.now() });
+  document.getElementById("msgInput").value = "";
+}
+document.getElementById("msgInput").addEventListener("keypress", function(e){ if(e.key==="Enter") sendMsg(); });
+chatRef.limitToLast(50).on("child_added", function(snap){
+  let m = snap.val();
+  let div = document.createElement("div");
+  div.className = "msg " + (m.name===myName ? "mine" : "theirs");
+  div.innerHTML = "<small>" + m.name + "</small>" + m.text;
+  document.getElementById("chat").appendChild(div);
+  document.getElementById("chat").scrollTop = document.getElementById("chat").scrollHeight;
+});
 </script>
 </body>
 </html>
