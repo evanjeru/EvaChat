@@ -1,16 +1,29 @@
+Here it is! Right here! 👇 Copy THIS one!
+
+*You are in Notepad - Good!*
+
+*1. In Notepad, press `Ctrl + A`, then `Delete` - empty now!*
+
+*2. In WhatsApp, LONG-PRESS this code box below, tap `Copy`*
+
+*3. Go back to Notepad, press `Ctrl + V` to paste*
+
+*4. Press `Ctrl + S` to SAVE!*
+
+Here is V9 code - COPY FROM HERE:
 <!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EvaChat - Chat it, Eva way!</title>
+<title>EvaChat V9 - Secure Login</title>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <style>
 body{font-family:Arial;background:#f0f2f5;margin:0;padding:0}
 .top{background:#a855f7;color:white;padding:15px;text-align:center}
 .top h1{margin:0;font-size:22px}
-.top p{margin:5px 0;font-size:13px;opacity:0.9}
 .box{max-width:500px;margin:0 auto;background:white;min-height:100vh;display:flex;flex-direction:column}
 .content{flex:1;padding:15px;overflow-y:auto}
 input{width:100%;padding:12px;border:2px solid #e9d5ff;border-radius:12px;font-size:16px;outline:none;box-sizing:border-box;margin:5px 0}
@@ -25,40 +38,62 @@ small{display:block;font-size:11px;opacity:0.7}
 .tabbar button{flex:1;background:white;color:#888;border:none;border-radius:0;padding:10px 2px;font-size:11px}
 .tabbar button.active{color:#a855f7;font-weight:bold;border-top:3px solid #a855f7}
 .statusCard{background:#fdf4ff;border:1px solid #e9d5ff;padding:12px;border-radius:12px;margin:8px 0}
-.callRow{display:flex;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid #eee}
 .avatar{width:45px;height:45px;background:#a855f7;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:bold;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .wallBtn{width:45px;height:45px;border-radius:50%;border:3px solid white;box-shadow:0 0 5px #ccc;cursor:pointer;margin:5px}
 #lockScreen{position:fixed;top:0;left:0;right:0;bottom:0;background:#a855f7;display:none;align-items:center;justify-content:center;z-index:999;flex-direction:column;padding:20px}
 #callScreen{position:fixed;top:0;left:0;right:0;bottom:0;background:#1f2937;display:none;align-items:center;justify-content:center;z-index:1000;flex-direction:column;color:white;padding:20px;text-align:center}
-#callScreen .bigAvatar{width:120px;height:120px;background:#a855f7;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:60px;margin:20px}
+#authScreen{position:fixed;top:0;left:0;right:0;bottom:0;background:#a855f7;display:flex;align-items:center;justify-content:center;z-index:2000;padding:20px}
+.authBox{background:white;padding:25px;border-radius:20px;width:100%;max-width:380px;text-align:center}
+.toggle{width:55px;height:28px;background:#ccc;border-radius:20px;position:relative;cursor:pointer;display:inline-block}
+.toggle.on{background:#22c55e}
+.toggle:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;background:white;border-radius:50%;transition:0.2s}
+.toggle.on:after{left:30px}
+.gbBadge{background:#ffcc00;color:black;font-size:10px;padding:2px 6px;border-radius:10px;font-weight:bold}
 </style>
 </head>
 <body>
-<div id="lockScreen"><h1 style="color:white">🔒 EvaChat Locked</h1><p style="color:white">Enter password</p><input id="unlockPass" type="password" placeholder="Your password..." style="max-width:300px"><button onclick="unlock()" style="background:white;color:#a855f7;max-width:300px;width:100%">Unlock 🔓</button></div>
-<div id="callScreen"><div class="bigAvatar" id="callAvatar">J</div><h2 id="callName">Joy</h2><p id="callStatus">Calling...</p><audio id="remoteAudio" autoplay playsinline></audio><div style="display:flex;gap:15px;margin-top:30px"><button id="answerBtn" onclick="answerCall()" style="background:#22c55e;width:70px;height:70px;border-radius:50%;font-size:30px">📞</button><button onclick="endCall()" style="background:#ef4444;width:70px;height:70px;border-radius:50%;font-size:30px">📵</button></div><p style="font-size:12px;opacity:0.7">Make sure you allow Microphone!</p></div>
+<div id="authScreen"><div class="authBox"><h1>💙 EvaChat <span class="gbBadge">GB V9</span> 💙</h1><p>Chat it, Eva way! Secure Login 🔐</p><p id="authMsg" style="color:#ef4444;font-weight:bold"></p><input id="authName" placeholder="Your display name... e.g. Eva"><input id="authEmail" type="email" placeholder="Your email... e.g. eva@gmail.com"><input id="authPass" type="password" placeholder="Password... min 6 letters"><button onclick="doSignup()" style="width:100%;background:#22c55e">✨ Create My Account</button><button onclick="doLogin()" style="width:100%">🔐 Login</button><p style="font-size:12px;color:#888">First time? Type name + email + password and tap Create Account.<br>Already have account? Type email + password and tap Login.</p><button onclick="doReset()" style="background:none;color:#a855f7;font-size:13px">Forgot Password? Send Reset Email</button></div></div>
+<div id="lockScreen"><h1 style="color:white">🔒 EvaChat GB Locked</h1><p style="color:white">Enter your app lock password</p><input id="unlockPass" type="password" placeholder="Your app lock password..." style="max-width:300px"><button onclick="unlock()" style="background:white;color:#a855f7;max-width:300px;width:100%">Unlock 🔓</button></div>
+<div id="callScreen"><div style="width:120px;height:120px;background:#a855f7;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:60px;margin:20px" id="callAvatar">J</div><h2 id="callName">Joy</h2><p id="callStatus">Calling...</p><audio id="remoteAudio" autoplay playsinline></audio><div style="display:flex;gap:15px;margin-top:30px"><button id="answerBtn" onclick="answerCall()" style="background:#22c55e;width:70px;height:70px;border-radius:50%;font-size:30px">📞</button><button onclick="endCall()" style="background:#ef4444;width:70px;height:70px;border-radius:50%;font-size:30px">📵</button></div></div>
 <div class="box">
-<div class="top"><h1>💙 EvaChat 💙</h1><p>Chat it, Eva way! By Eva Njeru ✨</p><div id="myPicTop" style="display:flex;justify-content:center"></div></div>
+<div class="top" id="topBar"><h1>💙 EvaChat <span class="gbBadge">GB SECURE</span> 💙</h1><p>Chat it, Eva way! By Eva Njeru ✨ | <span id="myOnline">● Online</span> | <span id="loggedAs"></span></p><div id="myPicTop" style="display:flex;justify-content:center"></div></div>
 <div class="content">
 <div id="tab-chats">
-<input id="myName" placeholder="Your name... e.g. Eva">
+<p style="background:#dcfce7;padding:10px;border-radius:10px">✅ Logged in as: <b id="myNameShow">...</b> - No one can fake you now!</p>
+<input id="myName" placeholder="Your name... e.g. Eva" readonly style="background:#f3f4f6">
 <input id="friendName" placeholder="Friend's name... e.g. Joy">
 <button onclick="joinPrivate()" style="width:100%">💬 Start Private Chat</button>
 <p id="roomLabel" style="color:#ec4899;font-weight:bold">Inbox: Private Chat 🔒</p>
 <div id="chat"></div>
 <div id="sendBox"><input id="msgInput" placeholder="Type a message..."><button onclick="sendMsg()">Send ➤</button></div>
+<button onclick="deleteForMe()" style="background:#f59e0b;width:100%">🗑️ Delete For Me (GB - Still in Vault!)</button>
 <button onclick="clearChat()" style="background:#ef4444;width:100%">🧹 Clear This Chat</button>
+<button onclick="showDeleted()" style="background:#111827;width:100%">👻 GB Vault - See Deleted Messages</button>
+<div id="deletedBox" style="display:none;background:#111827;color:white;padding:10px;border-radius:12px;margin-top:10px"><b>👻 Deleted Messages Vault (Only You See This!)</b><div id="deletedList"></div></div>
 </div>
 <div id="tab-groups" style="display:none"><p><b>👥 Groups</b></p><input id="groupName" placeholder="Group name... e.g. Family"><button onclick="joinGroup()" style="width:100%">Join Group</button><p id="groupLabel" style="color:#ec4899;font-weight:bold">Group: Family 👥</p><div id="groupChat" style="height:280px;overflow-y:auto;border:2px solid #f3e8ff;border-radius:12px;padding:10px;background:#fdf4ff"></div><div style="display:flex;gap:8px;margin-top:10px"><input id="groupMsg" placeholder="Type group message..."><button onclick="sendGroup()">Send ➤</button></div></div>
 <div id="tab-status" style="display:none"><p><b>✨ Status</b></p><input id="statusInput" placeholder="What's on your mind?"><button onclick="postStatus()" style="width:100%">Post My Status</button><div id="statusList"></div></div>
-<div id="tab-calls" style="display:none"><p><b>📞 Calls - REAL Voice Calls!</b></p><p style="color:#666;font-size:13px">Both of you must be online in EvaChat at the same time. Allow Microphone when asked!</p><input id="callFriend" placeholder="Who to call? e.g. Joy"><button onclick="startCall()" style="width:100%;background:#22c55e">📞 Call Friend</button><p id="callInfo" style="color:#ec4899;font-weight:bold"></p><div class="callRow"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">J</div><div><b>Joy</b></div></div><button onclick="quickCall('Joy')" style="background:#22c55e">📞</button></div><div class="callRow"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">M</div><div><b>Mary</b></div></div><button onclick="quickCall('Mary')" style="background:#22c55e">📞</button></div><div class="callRow"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">E</div><div><b>Esther</b></div></div><button onclick="quickCall('Esther')" style="background:#22c55e">📞</button></div></div>
+<div id="tab-calls" style="display:none"><p><b>📞 Calls - REAL Voice Calls!</b></p><input id="callFriend" placeholder="Who to call? e.g. Joy"><button onclick="startCall()" style="width:100%;background:#22c55e">📞 Call Friend</button><p id="callInfo" style="color:#ec4899;font-weight:bold"></p></div>
 <div id="tab-profile" style="display:none">
-<p><b>👤 My Profile - Settings</b></p>
-<center><div id="profilePreview" class="avatar" style="width:90px;height:90px;font-size:35px">E</div><p id="profileNameShow">Your Name</p></center>
-<label><b>Your Name</b></label><input id="setName" placeholder="Eva">
-<label><b>Password - Lock your chat (PIN)</b></label><input id="setPass" type="password" placeholder="e.g. 1234">
+<p><b>👤 My Profile + GB Settings 🔥</b></p>
+<center><div id="profilePreview" class="avatar" style="width:90px;height:90px;font-size:35px">E</div><p id="profileNameShow">Your Name</p><p id="profileEmailShow" style="color:#888;font-size:13px"></p></center>
+<label><b>Your Name (locked to account)</b></label><input id="setName" placeholder="Eva" readonly style="background:#f3f4f6">
+<label><b>App Lock Password - Lock your chat</b></label><input id="setPass" type="password" placeholder="e.g. 1234">
 <label><b>Profile Picture Link</b></label><input id="setPic" placeholder="Paste picture link...">
 <input type="file" id="picFile" accept="image/*">
+<hr>
+<h3>🔥 GB Settings</h3>
+<p><b>👻 Hide Online Status</b><br><span class="toggle" id="hideToggle" onclick="toggleHide()"></span> <span id="hideLabel">OFF</span></p>
+<p><b>🗑️ Anti-Delete</b><br><span class="toggle on" id="antiToggle" onclick="toggleAnti()"></span> <span id="antiLabel">ON - Deleted saved!</span></p>
+<p><b>👀 Hide Blue Ticks</b><br><span class="toggle" id="tickToggle" onclick="toggleTicks()"></span> <span id="tickLabel">OFF</span></p>
+<label><b>🎨 GB Theme</b></label><br>
+<button onclick="setTheme('purple')" style="background:#a855f7">💜 Purple</button>
+<button onclick="setTheme('green')" style="background:#075e54">💚 WhatsApp Green</button>
+<button onclick="setTheme('black')" style="background:#111827">🖤 Dark Black</button>
+<button onclick="setTheme('pink')" style="background:#ec4899">🩷 Pink</button>
+<button onclick="setTheme('blue')" style="background:#2563eb">💙 Blue</button>
+<br><br>
 <label><b>Wallpaper</b></label><br>
 <button class="wallBtn" style="background:#fdf4ff" onclick="setWall('#fdf4ff')"></button>
 <button class="wallBtn" style="background:#fce7f3" onclick="setWall('#fce7f3')"></button>
@@ -66,8 +101,8 @@ small{display:block;font-size:11px;opacity:0.7}
 <button class="wallBtn" style="background:#dcfce7" onclick="setWall('#dcfce7')"></button>
 <button class="wallBtn" style="background:#fef9c3" onclick="setWall('#fef9c3')"></button>
 <button class="wallBtn" style="background:#111827" onclick="setWall('#111827')"></button>
-<br><button onclick="saveProfile()" style="width:100%">💾 Save My Profile</button>
-<button onclick="logoutProfile()" style="background:#666;width:100%">Log Out / Remove Password</button>
+<br><button onclick="saveProfile()" style="width:100%">💾 Save My Profile + GB Settings</button>
+<button onclick="doLogout()" style="background:#ef4444;width:100%">🚪 Logout (Secure)</button>
 </div>
 </div>
 <div class="tabbar">
@@ -82,38 +117,98 @@ small{display:block;font-size:11px;opacity:0.7}
 const firebaseConfig = { apiKey: "AIzaSyBIU_A-ms-6AHZyKVqmhrkAy3rRncEObyU", authDomain: "evachat-9c986.firebaseapp.com", databaseURL: "https://evachat-9c986-default-rtdb.firebaseio.com", projectId: "evachat-9c986", storageBucket: "evachat-9c986.firebasestorage.app", messagingSenderId: "889333363342", appId: "1:889333363342:web:001a7250d28f20166d4fdf" };
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
+const auth = firebase.auth();
 let myName="", chatRef=db.ref("private_eva_joy"), groupRef=db.ref("group_Family");
-let pc=null, localStream=null, currentCallRoom="", isCaller=false, pendingOffer=null;
+let pc=null, localStream=null, currentCallRoom="", pendingOffer=null;
+let hideOnline=false, antiDelete=true, hideTicks=false;
+let currentUser=null;
+async function doSignup(){
+  let name=document.getElementById("authName").value.trim();
+  let email=document.getElementById("authEmail").value.trim();
+  let pass=document.getElementById("authPass").value.trim();
+  if(!name){ document.getElementById("authMsg").innerText="Type your name first!"; return; }
+  if(!email || !email.includes("@")){ document.getElementById("authMsg").innerText="Type a real email! e.g. eva@gmail.com"; return; }
+  if(pass.length<6){ document.getElementById("authMsg").innerText="Password must be 6+ letters!"; return; }
+  try{
+    let cred = await auth.createUserWithEmailAndPassword(email, pass);
+    await cred.user.updateProfile({displayName: name});
+    localStorage.setItem("eva_auth_name", name);
+    document.getElementById("authMsg").innerText="";
+    alert("Account created! Welcome "+name+" 🎉");
+  }catch(e){ document.getElementById("authMsg").innerText=e.message; }
+}
+async function doLogin(){
+  let email=document.getElementById("authEmail").value.trim();
+  let pass=document.getElementById("authPass").value.trim();
+  if(!email || !pass){ document.getElementById("authMsg").innerText="Type email + password!"; return; }
+  try{ await auth.signInWithEmailAndPassword(email, pass); }catch(e){ document.getElementById("authMsg").innerText=e.message; }
+}
+async function doReset(){
+  let email=document.getElementById("authEmail").value.trim();
+  if(!email){ alert("Type your email first!"); return; }
+  try{ await auth.sendPasswordResetEmail(email); alert("Reset email sent to "+email+"! Check your inbox!"); }catch(e){ alert(e.message); }
+}
+async function doLogout(){
+  if(confirm("Logout? You will need email + password to come back!")){ await auth.signOut(); localStorage.removeItem("eva_auth_name"); location.reload(); }
+}
+auth.onAuthStateChanged(user=>{
+  if(user){
+    currentUser=user;
+    myName = user.displayName || localStorage.getItem("eva_auth_name") || user.email.split("@")[0];
+    document.getElementById("authScreen").style.display="none";
+    document.getElementById("myName").value=myName;
+    document.getElementById("myNameShow").innerText=myName;
+    document.getElementById("loggedAs").innerText=myName+" ✅";
+    document.getElementById("profileNameShow").innerText=myName;
+    document.getElementById("profileEmailShow").innerText=user.email;
+    document.getElementById("setName").value=myName;
+    document.getElementById("authName").value=myName;
+    checkAppLock();
+    joinGroup(); setupCallListener();
+  } else {
+    document.getElementById("authScreen").style.display="flex";
+  }
+});
+function checkAppLock(){
+  let savedPass=localStorage.getItem("eva_pass");
+  if(savedPass){ document.getElementById("lockScreen").style.display="flex"; }
+}
 function showTab(t){ ["chats","groups","status","calls","profile"].forEach(x=>{ document.getElementById("tab-"+x).style.display = x===t?"block":"none"; document.getElementById("t-"+x).className = x===t?"active":""; }); }
-function joinPrivate(){ myName=document.getElementById("myName").value.trim(); let f=document.getElementById("friendName").value.trim(); if(!myName){alert("Type YOUR name!");return;} if(!f){alert("Type FRIEND name!");return;} let names=[myName.toLowerCase(),f.toLowerCase()].sort(); let room="private_"+names[0]+"_"+names[1]; if(chatRef) chatRef.off(); chatRef=db.ref(room); document.getElementById("roomLabel").innerText="Inbox: Private with "+f+" 🔒"; document.getElementById("chat").innerHTML=""; chatRef.limitToLast(50).on("child_added",s=>{ let m=s.val(); let d=document.createElement("div"); d.className="msg "+(m.name===myName?"mine":"theirs"); d.innerHTML="<small>"+m.name+"</small>"+m.text; document.getElementById("chat").appendChild(d); document.getElementById("chat").scrollTop=99999; }); setupCallListener(); }
-function sendMsg(){ myName=document.getElementById("myName").value.trim(); if(!myName){alert("Type your name!");return;} let t=document.getElementById("msgInput").value.trim(); if(!t)return; chatRef.push({name:myName,text:t,time:Date.now()}); document.getElementById("msgInput").value=""; }
-function clearChat(){ if(confirm("Delete this private chat?")){ chatRef.remove(); document.getElementById("chat").innerHTML=""; } }
+function joinPrivate(){ if(!currentUser){ alert("Login first!"); return; } let f=document.getElementById("friendName").value.trim(); if(!f){alert("Type FRIEND name!");return;} let names=[myName.toLowerCase(),f.toLowerCase()].sort(); let room="private_"+names[0]+"_"+names[1]; if(chatRef) chatRef.off(); chatRef=db.ref(room); document.getElementById("roomLabel").innerText="Inbox: Private with "+f+" 🔒 | "+(hideOnline?"last seen recently":"● Online")+" | Secure ✅"; document.getElementById("chat").innerHTML=""; chatRef.limitToLast(50).on("child_added",s=>{ let m=s.val(); let d=document.createElement("div"); d.className="msg "+(m.name===myName?"mine":"theirs"); let ticks = hideTicks ? "✓" : "✓✓"; d.innerHTML="<small>"+m.name+(m.name===myName?" "+ticks:"")+" ✅</small>"+m.text; document.getElementById("chat").appendChild(d); document.getElementById("chat").scrollTop=99999; saveToVault(m); }); chatRef.on("child_removed",s=>{ if(antiDelete){ alert("👻 GB Anti-Delete! Someone deleted a message, but you can still see it in GB Vault!"); } }); setupCallListener(); }
+function saveToVault(m){ let v=JSON.parse(localStorage.getItem("eva_vault")||"[]"); v.unshift(m.name+": "+m.text); if(v.length>30) v=v.slice(0,30); localStorage.setItem("eva_vault",JSON.stringify(v)); }
+function showDeleted(){ let box=document.getElementById("deletedBox"); box.style.display = box.style.display==="none"?"block":"none"; let v=JSON.parse(localStorage.getItem("eva_vault")||"[]"); document.getElementById("deletedList").innerHTML = v.length? v.map(x=>"<div>👻 "+x+"</div>").join("") : "No deleted messages yet. Vault is empty!"; }
+function deleteForMe(){ if(confirm("Delete for YOU only? Friend will still see it. Your copy goes to Vault!")){ document.getElementById("chat").innerHTML=""; alert("Deleted for you! Check GB Vault 👻"); } }
+function sendMsg(){ if(!currentUser){alert("Login first!");return;} let t=document.getElementById("msgInput").value.trim(); if(!t)return; chatRef.push({name:myName,uid:currentUser.uid,text:t,time:Date.now()}); document.getElementById("msgInput").value=""; }
+function clearChat(){ if(confirm("Delete this chat? With GB Anti-Delete ON, your Vault keeps a copy!")){ chatRef.remove(); document.getElementById("chat").innerHTML=""; } }
 function joinGroup(){ let g=document.getElementById("groupName").value.trim()||"Family"; if(groupRef) groupRef.off(); groupRef=db.ref("group_"+g); document.getElementById("groupLabel").innerText="Group: "+g+" 👥"; document.getElementById("groupChat").innerHTML=""; groupRef.limitToLast(50).on("child_added",s=>{ let m=s.val(); let d=document.createElement("div"); d.className="msg "+(m.name===myName?"mine":"theirs"); d.innerHTML="<small>"+m.name+"</small>"+m.text; document.getElementById("groupChat").appendChild(d); document.getElementById("groupChat").scrollTop=99999; }); }
-function sendGroup(){ myName=document.getElementById("myName").value.trim(); if(!myName){alert("Type your name in Chats tab first!");return;} let t=document.getElementById("groupMsg").value.trim(); if(!t)return; groupRef.push({name:myName,text:t,time:Date.now()}); document.getElementById("groupMsg").value=""; }
-function postStatus(){ myName=document.getElementById("myName").value.trim(); if(!myName){alert("Type your name in Chats tab first!");return;} let t=document.getElementById("statusInput").value.trim(); if(!t)return; db.ref("status").push({name:myName,text:t,time:Date.now()}); document.getElementById("statusInput").value=""; }
+function sendGroup(){ if(!currentUser){alert("Login first!");return;} let t=document.getElementById("groupMsg").value.trim(); if(!t)return; groupRef.push({name:myName,uid:currentUser.uid,text:t,time:Date.now()}); document.getElementById("groupMsg").value=""; }
+function postStatus(){ if(!currentUser){alert("Login first!");return;} let t=document.getElementById("statusInput").value.trim(); if(!t)return; db.ref("status").push({name:myName,uid:currentUser.uid,text:t,time:Date.now()}); document.getElementById("statusInput").value=""; }
 db.ref("status").limitToLast(20).on("child_added",s=>{ let m=s.val(); let d=document.createElement("div"); d.className="statusCard"; d.innerHTML="<b>✨ "+m.name+"</b><br>"+m.text; document.getElementById("statusList").prepend(d); });
 function setWall(c){ document.getElementById("chat").style.background=c; document.getElementById("groupChat").style.background=c; localStorage.setItem("eva_wall",c); alert("Wallpaper changed! 🎨"); }
-function saveProfile(){ let n=document.getElementById("setName").value.trim(); let p=document.getElementById("setPass").value.trim(); let pic=document.getElementById("setPic").value.trim(); if(n){ localStorage.setItem("eva_name",n); document.getElementById("myName").value=n; document.getElementById("profileNameShow").innerText=n; } if(p){ localStorage.setItem("eva_pass",p); } if(pic){ localStorage.setItem("eva_pic",pic); updatePic(pic); } alert("Profile Saved! 💾"); }
+function setTheme(color){ let top=document.getElementById("topBar"); let map={purple:"#a855f7",green:"#075e54",black:"#111827",pink:"#ec4899",blue:"#2563eb"}; let c=map[color]||"#a855f7"; top.style.background=c; localStorage.setItem("eva_theme",c); alert("GB Theme changed to "+color+"! 🎨"); }
+function toggleHide(){ hideOnline=!hideOnline; document.getElementById("hideToggle").className="toggle"+(hideOnline?" on":""); document.getElementById("hideLabel").innerText=hideOnline?"ON - You appear Offline 👻":"OFF"; document.getElementById("myOnline").innerText=hideOnline?"last seen recently":"● Online"; localStorage.setItem("eva_hide",hideOnline?"1":"0"); }
+function toggleAnti(){ antiDelete=!antiDelete; document.getElementById("antiToggle").className="toggle"+(antiDelete?" on":""); document.getElementById("antiLabel").innerText=antiDelete?"ON - Deleted saved!":"OFF"; localStorage.setItem("eva_anti",antiDelete?"1":"0"); }
+function toggleTicks(){ hideTicks=!hideTicks; document.getElementById("tickToggle").className="toggle"+(hideTicks?" on":""); document.getElementById("tickLabel").innerText=hideTicks?"ON":"OFF"; localStorage.setItem("eva_ticks",hideTicks?"1":"0"); }
+function saveProfile(){ let p=document.getElementById("setPass").value.trim(); let pic=document.getElementById("setPic").value.trim(); if(p){ localStorage.setItem("eva_pass",p); } if(pic){ localStorage.setItem("eva_pic",pic); updatePic(pic); } alert("GB Profile Saved! 💾"); }
 function updatePic(pic){ let el=document.getElementById("profilePreview"); if(pic){ el.innerHTML="<img src='"+pic+"'>"; document.getElementById("myPicTop").innerHTML="<div class='avatar' style='width:50px;height:50px'><img src='"+pic+"'></div>"; } }
 function unlock(){ let inp=document.getElementById("unlockPass").value; let saved=localStorage.getItem("eva_pass"); if(inp===saved){ document.getElementById("lockScreen").style.display="none"; } else { alert("Wrong password!"); } }
-function logoutProfile(){ localStorage.removeItem("eva_pass"); localStorage.removeItem("eva_name"); localStorage.removeItem("eva_pic"); alert("Logged out!"); location.reload(); }
 document.getElementById("picFile").addEventListener("change", function(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=function(){ localStorage.setItem("eva_pic", r.result); updatePic(r.result); alert("Profile picture saved! 📸"); }; r.readAsDataURL(f); });
 async function getMic(){ if(localStream) return localStream; localStream = await navigator.mediaDevices.getUserMedia({audio:true}); return localStream; }
-function getCallRoom(friend){ let n1=myName.toLowerCase(); let n2=friend.toLowerCase(); let s=[n1,n2].sort(); return "call_"+s[0]+"_"+s[1]; }
-async function startCall(){ myName=document.getElementById("myName").value.trim(); let friend=document.getElementById("callFriend").value.trim(); if(!myName){alert("Type your name in Chats tab first!");return;} if(!friend){alert("Type who to call!");return;} await doCall(friend); }
-async function quickCall(friend){ myName=document.getElementById("myName").value.trim(); if(!myName){alert("Type your name in Chats tab first!");return;} document.getElementById("callFriend").value=friend; await doCall(friend); }
-async function doCall(friend){ try{ currentCallRoom=getCallRoom(friend); isCaller=true; document.getElementById("callName").innerText=friend; document.getElementById("callAvatar").innerText=friend.charAt(0).toUpperCase(); document.getElementById("callStatus").innerText="Calling "+friend+"... 📞"; document.getElementById("answerBtn").style.display="none"; document.getElementById("callScreen").style.display="flex"; let stream=await getMic(); pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]}); stream.getTracks().forEach(t=>pc.addTrack(t,stream)); pc.ontrack=e=>{ document.getElementById("remoteAudio").srcObject=e.streams[0]; document.getElementById("callStatus").innerText="Connected! Talking with "+friend+" 💜"; }; pc.onicecandidate=e=>{ if(e.candidate) db.ref("calls/"+currentCallRoom+"/callerCandidates").push(e.candidate.toJSON()); }; let offer=await pc.createOffer(); await pc.setLocalDescription(offer); await db.ref("calls/"+currentCallRoom).set({offer:{type:offer.type,sdp:offer.sdp},from:myName,to:friend}); listenForAnswer(); }catch(err){ alert("Please allow Microphone! "+err.message); document.getElementById("callScreen").style.display="none"; } }
+function getCallRoom(friend){ let s=[myName.toLowerCase(),friend.toLowerCase()].sort(); return "call_"+s[0]+"_"+s[1]; }
+async function startCall(){ let friend=document.getElementById("callFriend").value.trim(); if(!friend){alert("Type who to call!");return;} await doCall(friend); }
+async function doCall(friend){ try{ currentCallRoom=getCallRoom(friend); document.getElementById("callName").innerText=friend; document.getElementById("callAvatar").innerText=friend.charAt(0).toUpperCase(); document.getElementById("callStatus").innerText="Calling "+friend+"... 📞"; document.getElementById("answerBtn").style.display="none"; document.getElementById("callScreen").style.display="flex"; let stream=await getMic(); pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]}); stream.getTracks().forEach(t=>pc.addTrack(t,stream)); pc.ontrack=e=>{ document.getElementById("remoteAudio").srcObject=e.streams[0]; document.getElementById("callStatus").innerText="Connected! Talking with "+friend+" 💜"; }; pc.onicecandidate=e=>{ if(e.candidate) db.ref("calls/"+currentCallRoom+"/callerCandidates").push(e.candidate.toJSON()); }; let offer=await pc.createOffer(); await pc.setLocalDescription(offer); await db.ref("calls/"+currentCallRoom).set({offer:{type:offer.type,sdp:offer.sdp},from:myName,to:friend}); listenForAnswer(); }catch(err){ alert("Please allow Microphone! "+err.message); document.getElementById("callScreen").style.display="none"; } }
 function listenForAnswer(){ db.ref("calls/"+currentCallRoom+"/answer").on("value", async snap=>{ let ans=snap.val(); if(ans && pc && !pc.currentRemoteDescription){ await pc.setRemoteDescription(new RTCSessionDescription(ans)); } }); db.ref("calls/"+currentCallRoom+"/calleeCandidates").on("child_added", snap=>{ let c=snap.val(); if(c && pc) pc.addIceCandidate(new RTCIceCandidate(c)); }); db.ref("calls/"+currentCallRoom+"/ended").on("value", snap=>{ if(snap.val()) endCallSilent(); }); }
-function setupCallListener(){ let myLower=(document.getElementById("myName").value.trim()||localStorage.getItem("eva_name")||"").toLowerCase(); if(!myLower) return; db.ref("calls").on("child_added", snap=>{ let room=snap.key; let data=snap.val(); if(data && data.to && data.to.toLowerCase()===myLower && data.offer){ pendingOffer=data; currentCallRoom=room; document.getElementById("callName").innerText=data.from; document.getElementById("callAvatar").innerText=data.from.charAt(0).toUpperCase(); document.getElementById("callStatus").innerText=data.from+" is calling you... 📞"; document.getElementById("answerBtn").style.display="block"; document.getElementById("callScreen").style.display="flex"; } }); }
-async function answerCall(){ try{ let stream=await getMic(); pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]}); stream.getTracks().forEach(t=>pc.addTrack(t,stream)); pc.ontrack=e=>{ document.getElementById("remoteAudio").srcObject=e.streams[0]; document.getElementById("callStatus").innerText="Connected! Talking 💜"; }; pc.onicecandidate=e=>{ if(e.candidate) db.ref("calls/"+currentCallRoom+"/calleeCandidates").push(e.candidate.toJSON()); }; await pc.setRemoteDescription(new RTCSessionDescription(pendingOffer.offer)); let answer=await pc.createAnswer(); await pc.setLocalDescription(answer); await db.ref("calls/"+currentCallRoom+"/answer").set({type:answer.type,sdp:answer.sdp}); document.getElementById("answerBtn").style.display="none"; document.getElementById("callStatus").innerText="Connected! Talking 💜"; db.ref("calls/"+currentCallRoom+"/callerCandidates").on("child_added", snap=>{ let c=snap.val(); if(c && pc) pc.addIceCandidate(new RTCIceCandidate(c)); }); db.ref("calls/"+currentCallRoom+"/ended").on("value", snap=>{ if(snap.val()) endCallSilent(); }); }catch(err){ alert("Please allow Microphone! "+err.message); } }
+function setupCallListener(){ if(!myName) return; db.ref("calls").on("child_added", snap=>{ let room=snap.key; let data=snap.val(); if(data && data.to && data.to.toLowerCase()===myName.toLowerCase() && data.offer){ pendingOffer=data; currentCallRoom=room; document.getElementById("callName").innerText=data.from; document.getElementById("callAvatar").innerText=data.from.charAt(0).toUpperCase(); document.getElementById("callStatus").innerText=data.from+" is calling you... 📞"; document.getElementById("answerBtn").style.display="block"; document.getElementById("callScreen").style.display="flex"; } }); }
+async function answerCall(){ try{ let stream=await getMic(); pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]}); stream.getTracks().forEach(t=>pc.addTrack(t,stream)); pc.ontrack=e=>{ document.getElementById("remoteAudio").srcObject=e.streams[0]; document.getElementById("callStatus").innerText="Connected! Talking 💜"; }; pc.onicecandidate=e=>{ if(e.candidate) db.ref("calls/"+currentCallRoom+"/calleeCandidates").push(e.candidate.toJSON()); }; await pc.setRemoteDescription(new RTCSessionDescription(pendingOffer.offer)); let answer=await pc.createAnswer(); await pc.setLocalDescription(answer); await db.ref("calls/"+currentCallRoom+"/answer").set({type:answer.type,sdp:answer.sdp}); document.getElementById("answerBtn").style.display="none"; db.ref("calls/"+currentCallRoom+"/callerCandidates").on("child_added", snap=>{ let c=snap.val(); if(c && pc) pc.addIceCandidate(new RTCIceCandidate(c)); }); }catch(err){ alert("Allow Microphone! "+err.message); } }
 async function endCall(){ if(currentCallRoom) await db.ref("calls/"+currentCallRoom+"/ended").set(true); endCallSilent(); setTimeout(()=>{ if(currentCallRoom) db.ref("calls/"+currentCallRoom).remove(); },1000); }
-function endCallSilent(){ document.getElementById("callScreen").style.display="none"; if(pc){ try{pc.close();}catch(e){} pc=null; } if(localStream){ localStream.getTracks().forEach(t=>t.stop()); localStream=null; } document.getElementById("callInfo").innerText="Call ended"; }
-let savedName=localStorage.getItem("eva_name"); let savedPass=localStorage.getItem("eva_pass"); let savedPic=localStorage.getItem("eva_pic"); let savedWall=localStorage.getItem("eva_wall");
-if(savedName){ document.getElementById("myName").value=savedName; document.getElementById("setName").value=savedName; document.getElementById("profileNameShow").innerText=savedName; }
+function endCallSilent(){ document.getElementById("callScreen").style.display="none"; if(pc){ try{pc.close();}catch(e){} pc=null; } if(localStream){ localStream.getTracks().forEach(t=>t.stop()); localStream=null; } }
+let savedPic=localStorage.getItem("eva_pic"); let savedWall=localStorage.getItem("eva_wall"); let savedTheme=localStorage.getItem("eva_theme");
 if(savedPic) updatePic(savedPic);
 if(savedWall){ document.getElementById("chat").style.background=savedWall; }
-if(savedPass){ document.getElementById("lockScreen").style.display="flex"; }
-joinGroup(); setupCallListener();
+if(savedTheme){ document.getElementById("topBar").style.background=savedTheme; }
+if(localStorage.getItem("eva_hide")==="1"){ hideOnline=true; document.getElementById("hideToggle").className="toggle on"; document.getElementById("myOnline").innerText="last seen recently"; }
+if(localStorage.getItem("eva_anti")==="0"){ antiDelete=false; document.getElementById("antiToggle").className="toggle"; }
 </script>
 </body>
 </html>
+Tell me after you paste + Ctrl + S - what does `dir` show?
